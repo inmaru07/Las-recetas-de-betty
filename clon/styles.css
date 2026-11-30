@@ -1,1 +1,954 @@
-/* Estilos de tu recreación */
+/* ==========================================================================
+   Las recetas de Betty · Estilo artesanal de recetario de casa
+   Paleta serena en papel lino, rosa empolvado, salvia y nogal cálido
+   ========================================================================== */
+
+:root {
+  --bg-linen: #faf5ee;
+  --bg-blush: #f5ebe4;
+  --bg-paper: #fffdf9;
+
+  --pastel-rose: #f2d8d5;
+  --pastel-honey: #f4e4d3;
+  --pastel-sage: #e2eee5;
+
+  --ink-walnut: #3a2b24;
+  --ink-muted: #6e5a50;
+  --ink-berry: #8f4353;
+  --ink-sage: #2b543b;
+
+  --border-paper: #e5d8c9;
+  --shadow-paper: 0 6px 20px rgba(58, 43, 36, 0.05);
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-hand: "Caveat", Georgia, cursive;
+  --font-sans: "Nunito", "Segoe UI", system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-walnut);
+  background-color: var(--bg-linen);
+  background-image: radial-gradient(rgba(110, 90, 80, 0.08) 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
+}
+
+main {
+  flex: 1;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink-berry);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--ink-walnut);
+  color: var(--bg-paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.container {
+  width: min(100% - 2rem, 1120px);
+  margin-inline: auto;
+}
+
+/* ==========================================================================
+   Cabecera serena y editorial (base 375 px)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: rgba(250, 245, 238, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.9rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  text-decoration: none;
+}
+
+.brand-logo {
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand-tagline {
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  color: var(--ink-muted);
+}
+
+.menu-toggle {
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-paper);
+  color: var(--ink-walnut);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.site-nav {
+  display: none;
+  width: 100%;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-paper);
+}
+
+.site-nav.is-open {
+  display: block;
+}
+
+.nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.15rem;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--ink-muted);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--ink-walnut);
+  border-bottom-color: var(--ink-berry);
+}
+
+.badge-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding-inline: 0.35rem;
+  border-radius: 999px;
+  background-color: var(--pastel-sage);
+  color: var(--ink-sage);
+  border: 1px solid #bfd7c6;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Tipografía, notas manuscritas y botones tranquilos
+   ========================================================================== */
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--ink-walnut);
+}
+
+.hand-note {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-berry);
+}
+
+.hand-note-sm {
+  font-size: 1.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.68rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-primary {
+  background-color: var(--ink-walnut);
+  color: var(--bg-paper);
+}
+
+.btn-primary:hover {
+  background-color: #513c32;
+}
+
+.btn-secondary {
+  background-color: var(--pastel-honey);
+  border-color: #dec6ae;
+  color: var(--ink-walnut);
+}
+
+.btn-secondary:hover {
+  background-color: var(--pastel-rose);
+  border-color: #d9b5b0;
+}
+
+.btn-mint {
+  background-color: var(--pastel-sage);
+  border-color: #bdd5c4;
+  color: var(--ink-sage);
+}
+
+.btn-mint:hover {
+  background-color: #d2e6d7;
+}
+
+.text-link {
+  font-weight: 700;
+  color: var(--ink-berry);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.text-link:hover {
+  border-bottom-color: var(--ink-berry);
+}
+
+/* ==========================================================================
+   Hero editorial hogareño
+   ========================================================================== */
+.hero {
+  padding-block: 2.25rem 2.75rem;
+  background-color: var(--bg-blush);
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.hero-copy h1 {
+  font-size: clamp(1.9rem, 4vw, 2.85rem);
+  margin-bottom: 0.9rem;
+}
+
+.hero-description {
+  margin: 0 0 1.4rem;
+  color: var(--ink-muted);
+  max-width: 54ch;
+  font-size: 1.03rem;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.search-form input,
+.filter-input,
+.portions-input {
+  width: 100%;
+  padding: 0.72rem 0.95rem;
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-paper);
+  color: var(--ink-walnut);
+  font: inherit;
+}
+
+.category-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.chips-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.category-links .chips-label {
+  margin-bottom: 0;
+  margin-right: 0.25rem;
+}
+
+.category-link {
+  font-weight: 700;
+  color: var(--ink-walnut);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--pastel-rose);
+}
+
+.category-link:hover {
+  color: var(--ink-berry);
+  border-bottom-color: var(--ink-berry);
+}
+
+/* Ficha de receta destacada (enmarcada como fotografía sobre papel) */
+.featured-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-paper);
+  padding: 0.85rem;
+}
+
+.featured-media {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--pastel-honey);
+}
+
+.featured-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.featured-body {
+  padding: 1rem 0.35rem 0.35rem;
+}
+
+.featured-body h2 {
+  font-size: 1.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.featured-body p {
+  margin-top: 0;
+  color: var(--ink-muted);
+}
+
+.featured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* ==========================================================================
+   Secciones y fichas de recetario
+   ========================================================================== */
+.section {
+  padding-block: 2.75rem;
+}
+
+.section-tinted {
+  background-color: var(--bg-blush);
+  border-top: 1px solid var(--border-paper);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.6rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.section-header h1,
+.section-header h2 {
+  margin-bottom: 0;
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+}
+
+.recipes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.4rem;
+}
+
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-paper);
+}
+
+.recipe-card-media {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--pastel-honey);
+}
+
+.recipe-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.recipe-card:hover .recipe-card-img {
+  transform: scale(1.02);
+}
+
+.recipe-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.9rem 0.25rem 0.25rem;
+}
+
+.recipe-meta {
+  margin: 0 0 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-berry);
+}
+
+.recipe-card-title {
+  font-size: 1.24rem;
+  margin-bottom: 0.4rem;
+}
+
+.recipe-card-desc {
+  margin: 0 0 1.05rem;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  flex: 1;
+}
+
+.recipe-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.recipe-card-actions .btn {
+  flex: 1;
+  min-width: 115px;
+  padding: 0.56rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.benefit-card {
+  padding: 1.35rem;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+}
+
+.benefit-card h3 {
+  font-size: 1.18rem;
+  margin-bottom: 0.45rem;
+}
+
+.benefit-card p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Listado y libreta de compras (listado.html)
+   ========================================================================== */
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.filters-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 1.15rem;
+  margin-bottom: 1.35rem;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+}
+
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tab-btn {
+  padding: 0.42rem 0.9rem;
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-linen);
+  color: var(--ink-walnut);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tab-btn:hover {
+  background-color: var(--pastel-honey);
+}
+
+.tab-btn.is-active {
+  background-color: var(--pastel-rose);
+  border-color: var(--ink-berry);
+  color: var(--ink-walnut);
+}
+
+/* Libreta de compras estilo papel rayado */
+.shopping-panel {
+  padding: 1.5rem;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-top: 5px solid var(--pastel-rose);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-paper);
+}
+
+.shopping-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.shopping-panel-header h2 {
+  margin-bottom: 0;
+  font-size: 1.55rem;
+}
+
+.hash-note {
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--pastel-sage);
+  color: var(--ink-sage);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.panel-intro {
+  margin: 0 0 1.1rem;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+
+.notepad-heading {
+  margin: 1.1rem 0 0.35rem;
+  font-size: 1.05rem;
+  color: var(--ink-walnut);
+}
+
+.notepad-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.selected-recipe-row,
+.shopping-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.62rem 0.15rem;
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.shopping-item-row.is-checked {
+  opacity: 0.58;
+  text-decoration: line-through;
+}
+
+.shopping-item-check {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+}
+
+.shopping-item-qty {
+  font-weight: 700;
+  color: var(--ink-berry);
+  white-space: nowrap;
+}
+
+.btn-small {
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-linen);
+  color: var(--ink-walnut);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-small:hover {
+  background-color: var(--pastel-rose);
+}
+
+.hash-details {
+  margin-top: 1.1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-paper);
+}
+
+.hash-details summary {
+  cursor: pointer;
+  display: inline-block;
+}
+
+.hash-details .recipe-meta {
+  margin-top: 0.65rem;
+}
+
+.empty-state {
+  padding: 1rem;
+  border: 1px dashed var(--border-paper);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+}
+
+/* ==========================================================================
+   Detalle de receta y escalado (detalle.html)
+   ========================================================================== */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  padding: 1.25rem;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-paper);
+  margin-bottom: 1.75rem;
+}
+
+.detail-media-frame {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--pastel-honey);
+}
+
+.detail-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.detail-stats-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0 0 1.25rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.detail-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+.panel-card {
+  padding: 1.45rem;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-paper);
+  border-radius: var(--radius-md);
+}
+
+.scaler-box {
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.15rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-blush);
+  border: 1px solid var(--border-paper);
+}
+
+.scaler-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+  margin-top: 0.6rem;
+}
+
+.scaler-controls .btn,
+.scaler-controls .tab-btn {
+  padding: 0.45rem 0.78rem;
+}
+
+.portions-input {
+  width: 3.9rem;
+  padding: 0.45rem 0.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.ingredients-list,
+.steps-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ingredients-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.steps-list {
+  padding-left: 1.3rem;
+  gap: 0.85rem;
+}
+
+.ingredient-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.58rem 0.15rem;
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.ingredient-qty {
+  font-weight: 700;
+  color: var(--ink-berry);
+  white-space: nowrap;
+}
+
+.feedback-banner {
+  margin-top: 0.9rem;
+  padding: 0.72rem 1rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--pastel-sage);
+  color: var(--ink-sage);
+  border: 1px solid #bfd7c6;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Pie de página sereno
+   ========================================================================== */
+.site-footer {
+  padding-block: 1.6rem;
+  background-color: var(--bg-blush);
+  border-top: 1px solid var(--border-paper);
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: center;
+}
+
+.footer-brand,
+.footer-note {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.footer-note {
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Media Queries · Tablet (768 px) y Escritorio (1024 px / 1280 px)
+   ========================================================================== */
+@media (min-width: 768px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .site-nav {
+    display: block;
+    width: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .nav-list {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  .search-form {
+    flex-direction: row;
+  }
+
+  .search-form input {
+    flex: 1;
+  }
+
+  .recipes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .benefits-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .detail-hero {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: center;
+  }
+
+  .footer-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding-block: 3.25rem 3.5rem;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 2.75rem;
+  }
+
+  .recipes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .catalog-layout {
+    grid-template-columns: 1.55fr 1fr;
+  }
+
+  .shopping-panel {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .detail-columns {
+    grid-template-columns: 0.95fr 1.25fr;
+  }
+}
