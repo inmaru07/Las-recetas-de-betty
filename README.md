@@ -1,7 +1,15 @@
-# Las recetas de betty
+# Las recetas de Betty
 
-> **Alumno:** Sistema web para gestionar recetas de cocina, calcular el escalado automático de porciones y consolidar listas de compras mediante tablas hash .
-> Proyecto n.º __ del catálogo · Sitio de referencia: __ · [PRD](docs/PRD.md) · URL publicada: __
+> **Alumno:** Betania Inmaru Marcano Lopez (`V-32.049.925`)
+> **Producto:** Sistema web de recetas dulces con escalado automático de porciones y consolidación de lista de compras mediante tablas hash.
+> Proyecto n.º 19 del catálogo · Sitio de referencia: Allrecipes · [PRD](docs/PRD.md) · [Ingeniería inversa](docs/ingenieria-inversa.md) · URL publicada: *(pendiente de despliegue)*
+
+## Recreación Sprint 1 · Comparación lado a lado (`clon/`)
+
+| Sitio de referencia (Allrecipes) | Mi versión (Las recetas de Betty) |
+| --- | --- |
+| ![Inicio de Allrecipes](docs/img/03-inicio-cabecera-estilos.jpg) | ![Inicio de Las recetas de Betty](docs/img/07-betty-inicio.png) |
+| ![Vista de receta en Allrecipes](docs/img/05-receta-vista-lighthouse.jpg) | ![Catálogo y lista hash en Las recetas de Betty](docs/img/08-betty-listado-hash.png) |
 
 Plantilla del proyecto de **Lenguaje de Programación · 2026**.
 La guía completa de la actividad está en el repositorio del curso:
