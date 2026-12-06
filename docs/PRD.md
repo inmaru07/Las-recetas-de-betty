@@ -72,43 +72,71 @@ Lo que NO vas a construir.
 
 ## 8. Modelo de datos
 
-Diagrama entidad-relación y tablas PostgreSQL con tipos, claves y restricciones.
-GitHub dibuja diagramas Mermaid; edita este ejemplo:
+Diagrama entidad-relación con **6 tablas** y dos relaciones **muchos a muchos (`N:M`)** resueltas mediante tablas puente (`recipe_ingredients` y `shopping_list_recipes`):
 
 ```mermaid
 erDiagram
-    RECETA ||--o{ RECETA_INGREDIENTE : incluye
-    INGREDIENTE ||--o{ RECETA_INGREDIENTE : forma_parte_de
-    RECETA ||--o{ LISTA_COMPRAS : aporta_a
+    CATEGORIES ||--o{ RECIPES : groups
+    RECIPES ||--o{ RECIPE_INGREDIENTS : contains
+    INGREDIENTS ||--o{ RECIPE_INGREDIENTS : used_in
+    SHOPPING_LISTS ||--o{ SHOPPING_LIST_RECIPES : includes
+    RECIPES ||--o{ SHOPPING_LIST_RECIPES : added_to
 
-    RECETA {
+    CATEGORIES {
         int id PK
-        text titulo
-        int porciones_base
-        text instrucciones
+        text name "NOT NULL, UNIQUE"
+        text slug "NOT NULL, UNIQUE"
+        timestamptz created_at "NOT NULL"
     }
 
-    INGREDIENTE {
+    RECIPES {
         int id PK
-        text nombre
-        text unidad_base
+        int category_id FK "NOT NULL"
+        text title "NOT NULL"
+        text description "NOT NULL"
+        int prep_minutes "NOT NULL, CHECK > 0"
+        int base_servings "NOT NULL, CHECK > 0"
+        text instructions "NOT NULL"
+        timestamptz created_at "NOT NULL"
     }
 
-    RECETA_INGREDIENTE {
+    INGREDIENTS {
         int id PK
-        int receta_id FK
-        int ingrediente_id FK
-        numeric cantidad
-        text unidad
+        text name "NOT NULL"
+        text normalized_name "NOT NULL, UNIQUE"
+        text default_unit "NOT NULL"
+        timestamptz created_at "NOT NULL"
     }
 
-    LISTA_COMPRAS {
+    RECIPE_INGREDIENTS {
         int id PK
-        int receta_id FK
-        int porciones_objetivo
-        text creada_en
+        int recipe_id FK "NOT NULL"
+        int ingredient_id FK "NOT NULL"
+        numeric amount "NOT NULL, CHECK > 0"
+        text unit "NOT NULL"
+    }
+
+    SHOPPING_LISTS {
+        int id PK
+        text name "NOT NULL"
+        timestamptz created_at "NOT NULL"
+    }
+
+    SHOPPING_LIST_RECIPES {
+        int id PK
+        int shopping_list_id FK "NOT NULL"
+        int recipe_id FK "NOT NULL"
+        int target_servings "NOT NULL, CHECK > 0"
+        timestamptz added_at "NOT NULL"
     }
 ```
+
+### Restricciones principales de integridad
+
+- **Claves primarias (`PK`):** todas las tablas usan `integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY`.
+- **Claves foráneas (`FK`):** `recipes.category_id → categories(id)`, `recipe_ingredients.recipe_id → recipes(id)`, `recipe_ingredients.ingredient_id → ingredients(id)`, `shopping_list_recipes.shopping_list_id → shopping_lists(id)` y `shopping_list_recipes.recipe_id → recipes(id)`.
+- **Unicidad (`UNIQUE`):** `categories(name)`, `categories(slug)`, `ingredients(normalized_name)`, par `(recipe_id, ingredient_id)` en `recipe_ingredients` y par `(shopping_list_id, recipe_id)` en `shopping_list_recipes`.
+- **Reglas de dominio (`CHECK`):** `prep_minutes > 0`, `base_servings > 0`, `amount > 0`, `target_servings > 0` y longitudes mínimas en textos obligatorios.
 
 ## 9. Reto técnico distintivo
 
