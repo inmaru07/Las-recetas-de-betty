@@ -34,14 +34,26 @@ Ejemplo, proyecto 1 · *Punto de venta para bodega*:
 
 ```
 src/
-├── products/      catálogo, código de barras, precios
-├── inventory/     existencias, entradas, ajustes
-├── sales/         venta, carrito, deshacer (usa shared/structures/stack.ts)
-├── customers/     clientes y su historial
-├── reports/       reporte de ventas con JOIN y gráfico en Canvas
-├── auth/          registro, inicio de sesión y roles
-├── shared/
-└── app/
+├── recipes/                    ← recetas, ingredientes, categorías y escalado de porciones
+│   ├── recipe.model.ts         tipos + validación Zod (los usan la API y el frontend)
+│   ├── recipe.repository.ts    SQL escrito a mano y parametrizado
+│   ├── recipe.routes.ts        endpoints HTTP de recetas
+│   ├── recipe.api.ts           llamadas del frontend a esos endpoints
+│   └── recipe.view.ts          pantalla (DOM)
+├── shopping-lists/             ← listas de compras y consolidación con tabla hash
+│   ├── shopping-list.model.ts      tipos + validación Zod
+│   ├── shopping-list.repository.ts SQL escrito a mano y parametrizado
+│   ├── shopping-list.routes.ts     endpoints HTTP de listas de compras
+│   ├── shopping-list.api.ts        llamadas del frontend a esos endpoints
+│   └── shopping-list.view.ts       pantalla (DOM)
+├── shared/                     ← lo técnico y reutilizable, sin reglas de ningún negocio
+│   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
+│   ├── structures/             estructuras de datos (pila, lista, cola, tabla hash)
+│   └── algorithms/             algoritmos (ordenamiento, búsqueda, benchmark)
+└── app/                        ← arranque: conecta las funcionalidades
+├── server.ts               arranca la API y maneja las señales (SIGINT, SIGTERM)
+├── create-app.ts           monta las rutas de cada funcionalidad
+└── web/                    index.html, main.ts (arranca las pantallas), styles.css
 ```
 
 Sin leer una línea de código se sabe que es un sistema de ventas. Con capas técnicas
@@ -84,4 +96,4 @@ flowchart LR
   R -. usa .-> S[shared/<br/>structures · algorithms · logger]
 ```
 
-Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
+
