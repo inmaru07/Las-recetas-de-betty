@@ -11,6 +11,15 @@
 | ![Inicio de Allrecipes](docs/img/03-inicio-cabecera-estilos.jpg) | ![Inicio de Las recetas de Betty](docs/img/07-betty-inicio.png) |
 | ![Vista de receta en Allrecipes](docs/img/05-receta-vista-lighthouse.jpg) | ![Catálogo y lista hash en Las recetas de Betty](docs/img/08-betty-listado-hash.png) |
 
+## Build de producción (H2.3)
+
+Al ejecutar `npm run build`, **Vite** compila los archivos de `src/app/web/` y genera la carpeta `dist/web/` (publicada automáticamente como artefacto `web-dist` en la CI):
+
+1. **Transpilación:** convierte los módulos TypeScript (`.ts`) a JavaScript estándar (`.js`) que cualquier navegador entiende.
+2. **Empaquetado (*bundling*):** reúne los módulos y dependencias importados desde `main.ts` en un único archivo optimizado para reducir peticiones HTTP.
+3. **Minificación y *tree-shaking*:** elimina comentarios, espacios y código no usado para reducir el tamaño descargado.
+4. **Versionado con hash en los nombres:** genera rutas como `dist/web/assets/index-<hash>.js` y `index-<hash>.css` para que el navegador pueda guardar los archivos en caché sin quedar desactualizado tras un nuevo despliegue.
+
 Plantilla del proyecto de **Lenguaje de Programación · 2026**.
 La guía completa de la actividad está en el repositorio del curso:
 **https://github.com/Jeisonpernia/lenguaje-programacion**
