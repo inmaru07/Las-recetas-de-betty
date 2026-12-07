@@ -1,12 +1,32 @@
-// Modelo de la funcionalidad "recipes": tipos y validaciones compartidos entre API y frontend.
+// Modelo de la funcionalidad "recipes": tipos estrictos y validación Zod compartidos entre API y frontend.
 import { z } from 'zod';
 
 export const RecipeInput = z.object({
-  title: z.string().trim().min(1, 'El título es obligatorio').max(150, 'Máximo 150 caracteres'),
-  description: z.string().trim().optional(),
-  baseServings: z.number().int().positive('Las porciones base deben ser mayores a 0'),
-  prepMinutes: z.number().int().min(0).default(0),
-  categoryId: z.number().int().positive().nullable().optional(),
+  categoryId: z.number().int().positive('La categoría es obligatoria'),
+  title: z
+    .string()
+    .trim()
+    .min(2, 'El título debe tener al menos 2 caracteres')
+    .max(120, 'Máximo 120 caracteres'),
+  description: z
+    .string()
+    .trim()
+    .min(10, 'La descripción debe tener al menos 10 caracteres')
+    .max(500, 'Máximo 500 caracteres'),
+  prepMinutes: z
+    .number()
+    .int()
+    .min(1, 'El tiempo de preparación debe ser al menos 1 minuto')
+    .max(1440, 'Máximo 1440 minutos'),
+  baseServings: z
+    .number()
+    .int()
+    .min(1, 'Las porciones base deben ser al menos 1')
+    .max(200, 'Máximo 200 porciones'),
+  instructions: z
+    .string()
+    .trim()
+    .min(10, 'Las instrucciones deben tener al menos 10 caracteres'),
 });
 
 export type RecipeInput = z.infer<typeof RecipeInput>;
@@ -14,17 +34,21 @@ export type RecipeInput = z.infer<typeof RecipeInput>;
 export type RecipeIngredientItem = {
   ingredientId: number;
   name: string;
-  quantity: number;
+  amount: number;
   unit: string;
 };
 
 export type Recipe = {
   id: number;
+  categoryId: number;
   title: string;
-  description: string | null;
-  baseServings: number;
+  description: string;
   prepMinutes: number;
-  categoryId: number | null;
+  baseServings: number;
+  instructions: string;
   createdAt: string;
-  ingredients?: RecipeIngredientItem[];
+};
+
+export type RecipeWithIngredients = Recipe & {
+  ingredients: RecipeIngredientItem[];
 };
