@@ -3,38 +3,74 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
+    <meta
+      name="description"
+      content="Las recetas de Betty · Recetario dulce con escalado de porciones y listas de compras"
+    />
+    <title>Las recetas de Betty</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
+      <h1>Las recetas de Betty</h1>
+      <p>Recetario dulce casero · Base de datos PostgreSQL y API REST</p>
     </header>
 
     <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
-          <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
+      <section aria-labelledby="new-recipe-title">
+        <h2 id="new-recipe-title">Nueva receta dulce</h2>
+        <form id="recipe-form" novalidate>
+          <div class="field">
+            <label for="recipe-title">Título</label>
+            <input id="recipe-title" name="title" type="text" maxlength="120" required />
           </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="recipe-category">Categoría</label>
+              <select id="recipe-category" name="categoryId"></select>
+            </div>
+            <div class="field">
+              <label for="recipe-prep">Tiempo (min)</label>
+              <input id="recipe-prep" name="prepMinutes" type="number" min="1" max="1440" value="35" />
+            </div>
+            <div class="field">
+              <label for="recipe-servings">Porciones base</label>
+              <input
+                id="recipe-servings"
+                name="baseServings"
+                type="number"
+                min="1"
+                max="200"
+                value="8"
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="recipe-description">Descripción</label>
+            <textarea id="recipe-description" name="description" rows="2" maxlength="500"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="recipe-instructions">Instrucciones</label>
+            <textarea id="recipe-instructions" name="instructions" rows="3"></textarea>
+          </div>
+
+          <button type="submit">Guardar receta</button>
           <p id="form-error" class="error" role="alert"></p>
         </form>
       </section>
 
       <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
+        <h2 id="list-title">Recetas guardadas <span id="recipe-count" class="count"></span></h2>
+        <ul id="recipe-list" class="recipe-list"></ul>
+        <p id="empty-state" class="muted" hidden>Todavía no hay recetas registradas.</p>
       </section>
     </main>
 
     <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
+      <p>Las recetas de Betty · Lenguaje de Programación · 2026</p>
     </footer>
 
     <script type="module" src="./main.ts"></script>
