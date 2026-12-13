@@ -1,5 +1,6 @@
-// Rutas REST para /api/recipes: listar, ver, crear, editar y borrar (historia H5.1).
+// Rutas REST para /api/recipes: listar, respaldo JSON, ver, crear, editar y borrar (H5.1 / H5.2).
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import type { OperationLog } from '../shared/operation-log.ts';
 import { RecipeInput, type Recipe } from './recipe.model.ts';
 import type { RecipeRepository } from './recipe.repository.ts';
 
@@ -18,12 +19,32 @@ function isForeignKeyError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === '23503';
 }
 
-export function createRecipeRouter(repository: RecipeRepository): Router {
+export function createRecipeRouter(
+  repository: RecipeRepository,
+  operationLog?: OperationLog,
+): Router {
   const router = Router();
 
   router.get('/', async (_req: Request, res: Response<Recipe[]>, next: NextFunction) => {
     try {
       res.json(await repository.list());
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/backup.json', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const recipes = await repository.list();
+      await operationLog?.write({
+        action: 'backup',
+        entity: 'recipes',
+        detail: `${recipes.length} recetas respaldadas en JSON`,
+      });
+      res
+        .type('application/json; charset=utf-8')
+        .setHeader('Content-Disposition', 'attachment; filename="recetas-respaldo.json"')
+        .send(JSON.stringify({ exportedAt: new Date().toISOString(), recipes }, null, 2));
     } catch (error) {
       next(error);
     }
@@ -51,6 +72,7 @@ export function createRecipeRouter(repository: RecipeRepository): Router {
     try {
       const parsed = RecipeInput.parse(req.body);
       const created = await repository.create(parsed);
+      await operationLog?.write({ action: 'create', entity: 'recipes', id: created.id });
       res.status(201).json(created);
     } catch (error) {
       if (isForeignKeyError(error)) {
@@ -74,6 +96,7 @@ export function createRecipeRouter(repository: RecipeRepository): Router {
         res.status(404).json({ error: 'Receta no encontrada' });
         return;
       }
+      await operationLog?.write({ action: 'update', entity: 'recipes', id: updated.id });
       res.json(updated);
     } catch (error) {
       if (isForeignKeyError(error)) {
@@ -96,6 +119,7 @@ export function createRecipeRouter(repository: RecipeRepository): Router {
         res.status(404).json({ error: 'Receta no encontrada' });
         return;
       }
+      await operationLog?.write({ action: 'delete', entity: 'recipes', id });
       res.status(204).end();
     } catch (error) {
       next(error);

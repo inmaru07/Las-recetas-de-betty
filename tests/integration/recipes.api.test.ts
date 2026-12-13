@@ -1,8 +1,12 @@
-// Pruebas de integración para /api/recipes contra PostgreSQL real (historia H5.1).
+// Pruebas de integración para /api/recipes contra PostgreSQL real (historias H5.1 y H5.2).
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app/create-app.ts';
 import { createPool } from '../../src/shared/db.ts';
+import { openOperationLog } from '../../src/shared/operation-log.ts';
 
 try {
   process.loadEnvFile('.env');
@@ -92,5 +96,32 @@ describe('API /api/recipes', () => {
     expect(res.status).toBe(201);
     expect(res.body.title).toBe(malicious);
     expect((await request(app).get('/api/recipes')).body).toHaveLength(1);
+  });
+
+  it('registra operaciones con descriptor de archivo y descarga respaldo JSON (H5.2)', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'betty-int-log-'));
+    const logPath = path.join(dir, 'operaciones.log');
+    const opLog = await openOperationLog(logPath);
+
+    try {
+      const loggedApp = createApp({ pool, operationLog: opLog });
+      await request(loggedApp).post('/api/recipes').send(sampleRecipe);
+
+      const backup = await request(loggedApp).get('/api/recipes/backup.json');
+      expect(backup.status).toBe(200);
+      expect(backup.headers['content-type']).toContain('application/json');
+      const body = JSON.parse(backup.text) as { recipes: { title: string }[] };
+      expect(body.recipes).toHaveLength(1);
+      expect(body.recipes[0]?.title).toBe(sampleRecipe.title);
+
+      await opLog.close();
+      const lines = (await readFile(logPath, 'utf8')).trim().split('\n');
+      expect(lines).toHaveLength(2);
+      expect(JSON.parse(lines[0]!)).toMatchObject({ action: 'create', entity: 'recipes', id: 1 });
+      expect(JSON.parse(lines[1]!)).toMatchObject({ action: 'backup', entity: 'recipes' });
+    } finally {
+      await opLog.close();
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
