@@ -103,12 +103,18 @@ button.link {
   font-weight: 600;
 }
 
-button.secondary {
+button.secondary,
+a.button-link.secondary {
+  display: inline-flex;
+  align-items: center;
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
+  border-radius: 8px;
   padding: 8px 12px;
   font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 button:disabled {
