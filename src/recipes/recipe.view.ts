@@ -2,12 +2,21 @@
 import { categoryApi } from '../categories/category.api.ts';
 import type { Category } from '../categories/category.model.ts';
 import { recipeApi } from './recipe.api.ts';
+import { RecipeHistory } from './recipe-history.ts';
 import type { Recipe } from './recipe.model.ts';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`No existe el elemento #${id}`);
   return element as T;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
 }
 
 export function startRecipeView(): void {
@@ -22,9 +31,14 @@ export function startRecipeView(): void {
   const list = byId<HTMLUListElement>('recipe-list');
   const count = byId<HTMLSpanElement>('recipe-count');
   const emptyState = byId<HTMLParagraphElement>('empty-state');
+  const undoButton = byId<HTMLButtonElement>('undo-btn');
+  const redoButton = byId<HTMLButtonElement>('redo-btn');
+  const historyStatus = byId<HTMLParagraphElement>('history-status');
 
+  const history = new RecipeHistory();
   let categories: Category[] = [];
   let recipes: Recipe[] = [];
+  let historyBusy = false;
 
   function renderCategories(): void {
     categorySelect.replaceChildren(
@@ -35,6 +49,14 @@ export function startRecipeView(): void {
         return option;
       }),
     );
+  }
+
+  function syncHistoryControls(message?: string): void {
+    undoButton.disabled = historyBusy || !history.canUndo;
+    redoButton.disabled = historyBusy || !history.canRedo;
+    if (message !== undefined) {
+      historyStatus.textContent = message;
+    }
   }
 
   function renderRecipes(): void {
@@ -76,6 +98,7 @@ export function startRecipeView(): void {
 
     count.textContent = `(${recipes.length})`;
     emptyState.hidden = recipes.length > 0;
+    syncHistoryControls();
   }
 
   async function load(): Promise<void> {
@@ -92,8 +115,52 @@ export function startRecipeView(): void {
   async function removeRecipe(recipe: Recipe): Promise<void> {
     await recipeApi.remove(recipe.id);
     recipes = recipes.filter((r) => r.id !== recipe.id);
+    history.recordDelete(recipe);
+    syncHistoryControls(`Eliminada "${recipe.title}". Puedes deshacer con Ctrl+Z.`);
     renderRecipes();
   }
+
+  async function runHistory(direction: 'undo' | 'redo'): Promise<void> {
+    if (historyBusy) return;
+    historyBusy = true;
+    syncHistoryControls();
+    try {
+      const result =
+        direction === 'undo'
+          ? await history.undo(recipes, recipeApi)
+          : await history.redo(recipes, recipeApi);
+      if (result) {
+        recipes = result.recipes;
+        historyStatus.textContent = result.message;
+        renderRecipes();
+      }
+    } catch (error) {
+      formError.textContent =
+        error instanceof Error ? error.message : 'No se pudo aplicar el historial';
+    } finally {
+      historyBusy = false;
+      syncHistoryControls();
+    }
+  }
+
+  undoButton.addEventListener('click', () => void runHistory('undo'));
+  redoButton.addEventListener('click', () => void runHistory('redo'));
+
+  document.addEventListener('keydown', (event) => {
+    if (!(event.ctrlKey || event.metaKey) || isEditableTarget(event.target)) {
+      return;
+    }
+    const key = event.key.toLowerCase();
+    if (key === 'z' && !event.shiftKey) {
+      if (!history.canUndo) return;
+      event.preventDefault();
+      void runHistory('undo');
+    } else if (key === 'y' || (key === 'z' && event.shiftKey)) {
+      if (!history.canRedo) return;
+      event.preventDefault();
+      void runHistory('redo');
+    }
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -109,9 +176,11 @@ export function startRecipeView(): void {
         instructions: instructionsInput.value,
       });
       recipes = [created, ...recipes];
+      history.recordCreate(created);
       titleInput.value = '';
       descriptionInput.value = '';
       instructionsInput.value = '';
+      syncHistoryControls(`Guardada "${created.title}". Puedes deshacer con Ctrl+Z.`);
       renderRecipes();
     } catch (error) {
       formError.textContent = error instanceof Error ? error.message : 'No se pudo guardar la receta';
