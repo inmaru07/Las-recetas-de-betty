@@ -14,19 +14,21 @@ test('una persona registra una receta dulce, la deshace con Ctrl+Z, la rehace co
   await page.getByLabel('Instrucciones').fill('Mezclar ingredientes secos, agregar chocolate y hornear.');
   await page.getByRole('button', { name: 'Guardar receta' }).click();
 
-  await expect(page.getByText(title)).toBeVisible();
+  const recipeList = page.locator('#recipe-list');
+  await expect(recipeList.getByText(title)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Deshacer (Ctrl+Z)' })).toBeEnabled();
 
   // Deshacer creación con Ctrl+Z (H3.2)
   await page.keyboard.press('Control+z');
-  await expect(page.getByText(title)).toBeHidden();
+  await expect(recipeList.getByText(title)).toBeHidden();
 
   // Rehacer creación con Ctrl+Y (H3.2)
   await page.keyboard.press('Control+y');
-  await expect(page.getByText(title)).toBeVisible();
+  await expect(recipeList.getByText(title)).toBeVisible();
 
   // Eliminar definitivamente
   await page.getByRole('button', { name: `Eliminar ${title}` }).click();
-  await expect(page.getByText(title)).toBeHidden();
+  await expect(recipeList.getByText(title)).toBeHidden();
 });
 
 test('muestra un error de validación si el título está vacío', async ({ page }) => {
