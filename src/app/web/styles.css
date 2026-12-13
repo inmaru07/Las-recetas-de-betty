@@ -103,6 +103,39 @@ button.link {
   font-weight: 600;
 }
 
+button.secondary {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-note {
+  margin: 6px 0 10px;
+  min-height: 1.4em;
+  font-size: 0.9rem;
+}
+
 :focus-visible {
   outline: 3px solid var(--danger);
   outline-offset: 2px;

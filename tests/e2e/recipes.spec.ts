@@ -1,7 +1,9 @@
-// Prueba de extremo a extremo (E2E): un navegador real registra y elimina una receta.
+// Prueba de extremo a extremo (E2E): un navegador real registra, deshace, rehace y elimina una receta.
 import { expect, test } from '@playwright/test';
 
-test('una persona registra una receta dulce y luego la elimina', async ({ page }) => {
+test('una persona registra una receta dulce, la deshace con Ctrl+Z, la rehace con Ctrl+Y y la elimina', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Las recetas de Betty');
   await expect(page.locator('#recipe-category option')).not.toHaveCount(0);
@@ -14,6 +16,15 @@ test('una persona registra una receta dulce y luego la elimina', async ({ page }
 
   await expect(page.getByText(title)).toBeVisible();
 
+  // Deshacer creación con Ctrl+Z (H3.2)
+  await page.keyboard.press('Control+z');
+  await expect(page.getByText(title)).toBeHidden();
+
+  // Rehacer creación con Ctrl+Y (H3.2)
+  await page.keyboard.press('Control+y');
+  await expect(page.getByText(title)).toBeVisible();
+
+  // Eliminar definitivamente
   await page.getByRole('button', { name: `Eliminar ${title}` }).click();
   await expect(page.getByText(title)).toBeHidden();
 });

@@ -63,7 +63,18 @@
       </section>
 
       <section aria-labelledby="list-title">
-        <h2 id="list-title">Recetas guardadas <span id="recipe-count" class="count"></span></h2>
+        <div class="list-header">
+          <h2 id="list-title">Recetas guardadas <span id="recipe-count" class="count"></span></h2>
+          <div class="toolbar">
+            <button id="undo-btn" class="secondary" type="button" disabled>
+              Deshacer (Ctrl+Z)
+            </button>
+            <button id="redo-btn" class="secondary" type="button" disabled>
+              Rehacer (Ctrl+Y)
+            </button>
+          </div>
+        </div>
+        <p id="history-status" class="muted status-note" aria-live="polite"></p>
         <ul id="recipe-list" class="recipe-list"></ul>
         <p id="empty-state" class="muted" hidden>Todavía no hay recetas registradas.</p>
       </section>
