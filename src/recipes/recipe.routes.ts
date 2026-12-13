@@ -1,8 +1,14 @@
 // Rutas REST para /api/recipes: listar, respaldo JSON, ver, crear, editar y borrar (H5.1 / H5.2).
 import { Router, type NextFunction, type Request, type Response } from 'express';
+import { z } from 'zod';
 import type { OperationLog } from '../shared/operation-log.ts';
+import { parseRecipesCsv, serializeRecipesCsv } from './recipe.csv.ts';
 import { RecipeInput, type Recipe } from './recipe.model.ts';
 import type { RecipeRepository } from './recipe.repository.ts';
+
+const CsvImportBody = z.object({
+  csv: z.string().trim().min(1, 'El archivo CSV está vacío'),
+});
 
 function parseId(rawId: string | string[] | undefined): number | null {
   if (typeof rawId !== 'string') {
@@ -45,6 +51,60 @@ export function createRecipeRouter(
         .type('application/json; charset=utf-8')
         .setHeader('Content-Disposition', 'attachment; filename="recetas-respaldo.json"')
         .send(JSON.stringify({ exportedAt: new Date().toISOString(), recipes }, null, 2));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/export.csv', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const recipes = await repository.list();
+      await operationLog?.write({
+        action: 'export_csv',
+        entity: 'recipes',
+        detail: `${recipes.length} recetas exportadas a CSV`,
+      });
+      res
+        .type('text/csv; charset=utf-8')
+        .setHeader('Content-Disposition', 'attachment; filename="recetas-betty.csv"')
+        .send(serializeRecipesCsv(recipes));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post('/import', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { csv } = CsvImportBody.parse(req.body);
+      const { validRows, errors } = parseRecipesCsv(csv);
+      const validCategoryIds = await repository.listCategoryIds();
+
+      const acceptedInputs = [];
+      for (const row of validRows) {
+        if (!validCategoryIds.has(row.data.categoryId)) {
+          errors.push({
+            line: row.line,
+            message: `La categoría ${row.data.categoryId} no existe`,
+          });
+          continue;
+        }
+        acceptedInputs.push(row.data);
+      }
+
+      errors.sort((a, b) => a.line - b.line);
+      const inserted = await repository.createMany(acceptedInputs);
+
+      await operationLog?.write({
+        action: 'import_csv',
+        entity: 'recipes',
+        detail: `${inserted.length} importadas, ${errors.length} errores`,
+      });
+
+      res.status(200).json({
+        importedCount: inserted.length,
+        errorCount: errors.length,
+        errors,
+      });
     } catch (error) {
       next(error);
     }

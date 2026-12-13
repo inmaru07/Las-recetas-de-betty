@@ -52,3 +52,14 @@ export type Recipe = {
 export type RecipeWithIngredients = Recipe & {
   ingredients: RecipeIngredientItem[];
 };
+
+export type CsvImportError = {
+  line: number;
+  message: string;
+};
+
+export type CsvImportResult = {
+  importedCount: number;
+  errorCount: number;
+  errors: CsvImportError[];
+};
