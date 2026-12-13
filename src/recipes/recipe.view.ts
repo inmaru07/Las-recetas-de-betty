@@ -34,6 +34,10 @@ export function startRecipeView(): void {
   const undoButton = byId<HTMLButtonElement>('undo-btn');
   const redoButton = byId<HTMLButtonElement>('redo-btn');
   const historyStatus = byId<HTMLParagraphElement>('history-status');
+  const csvFileInput = byId<HTMLInputElement>('csv-file');
+  const importCsvButton = byId<HTMLButtonElement>('import-csv-btn');
+  const csvSummary = byId<HTMLParagraphElement>('csv-summary');
+  const csvErrorsList = byId<HTMLUListElement>('csv-errors');
 
   const history = new RecipeHistory();
   let categories: Category[] = [];
@@ -145,6 +149,40 @@ export function startRecipeView(): void {
 
   undoButton.addEventListener('click', () => void runHistory('undo'));
   redoButton.addEventListener('click', () => void runHistory('redo'));
+
+  importCsvButton.addEventListener('click', async () => {
+    csvSummary.textContent = '';
+    csvErrorsList.replaceChildren();
+    csvErrorsList.hidden = true;
+
+    const file = csvFileInput.files?.[0];
+    if (!file) {
+      csvSummary.textContent = 'Selecciona un archivo .csv para importar.';
+      return;
+    }
+
+    importCsvButton.disabled = true;
+    try {
+      const result = await recipeApi.importCsv(await file.text());
+      csvSummary.textContent = `Importadas: ${result.importedCount} · Errores: ${result.errorCount}`;
+      if (result.errors.length > 0) {
+        csvErrorsList.replaceChildren(
+          ...result.errors.map((err) => {
+            const li = document.createElement('li');
+            li.textContent = `Línea ${err.line}: ${err.message}`;
+            return li;
+          }),
+        );
+        csvErrorsList.hidden = false;
+      }
+      await load();
+    } catch (error) {
+      csvSummary.textContent =
+        error instanceof Error ? error.message : 'No se pudo importar el CSV';
+    } finally {
+      importCsvButton.disabled = false;
+    }
+  });
 
   document.addEventListener('keydown', (event) => {
     if (!(event.ctrlKey || event.metaKey) || isEditableTarget(event.target)) {

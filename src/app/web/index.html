@@ -75,8 +75,18 @@
             <a class="button-link secondary" href="/api/recipes/backup.json" download="recetas-respaldo.json">
               Respaldo JSON
             </a>
+            <a class="button-link secondary" href="/api/recipes/export.csv" download="recetas-betty.csv">
+              Exportar CSV
+            </a>
           </div>
         </div>
+        <div class="csv-bar">
+          <label class="sr-only" for="csv-file">Archivo CSV para importar recetas</label>
+          <input id="csv-file" type="file" accept=".csv,text/csv" />
+          <button id="import-csv-btn" class="secondary" type="button">Importar CSV</button>
+        </div>
+        <p id="csv-summary" class="muted status-note" aria-live="polite"></p>
+        <ul id="csv-errors" class="error-list" hidden></ul>
         <p id="history-status" class="muted status-note" aria-live="polite"></p>
         <ul id="recipe-list" class="recipe-list"></ul>
         <p id="empty-state" class="muted" hidden>Todavía no hay recetas registradas.</p>

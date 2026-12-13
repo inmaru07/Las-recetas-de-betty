@@ -124,4 +124,39 @@ describe('API /api/recipes', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('importa 1.000 filas CSV reportando errores línea por línea y exporta CSV (H5.3)', async () => {
+    const csvLines = ['categoryId,title,description,prepMinutes,baseServings,instructions'];
+    for (let i = 1; i <= 1000; i += 1) {
+      csvLines.push(
+        `1,Postre lote #${i},Descripción detallada de repostería número ${i}.,25,8,Preparar masa dulce y hornear a 180 grados.`,
+      );
+    }
+    // Línea 1002: categoría inexistente 999
+    csvLines.push(
+      '999,Sin categoría,Descripción válida de al menos diez caracteres.,25,8,Instrucciones válidas para preparar postre.',
+    );
+    // Línea 1003: datos inválidos según Zod
+    csvLines.push('1,X,Corta,0,0,Corto');
+
+    const importRes = await request(app)
+      .post('/api/recipes/import')
+      .send({ csv: csvLines.join('\n') });
+    expect(importRes.status).toBe(200);
+    expect(importRes.body.importedCount).toBe(1000);
+    expect(importRes.body.errorCount).toBe(2);
+    expect(importRes.body.errors).toEqual([
+      { line: 1002, message: 'La categoría 999 no existe' },
+      expect.objectContaining({ line: 1003 }),
+    ]);
+
+    const { rows } = await pool.query<{ count: string }>('SELECT count(*)::text AS count FROM recipes');
+    expect(Number(rows[0]?.count)).toBe(1000);
+
+    const exportRes = await request(app).get('/api/recipes/export.csv');
+    expect(exportRes.status).toBe(200);
+    expect(exportRes.headers['content-type']).toContain('text/csv');
+    expect(exportRes.text).toContain('categoryId,title,description,prepMinutes,baseServings,instructions');
+    expect(exportRes.text).toContain('Postre lote #1000');
+  });
 });

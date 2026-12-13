@@ -98,6 +98,46 @@ export function createRecipeRepository(pool: Pool) {
       const result = await pool.query('DELETE FROM recipes WHERE id = $1', [id]);
       return (result.rowCount ?? 0) > 0;
     },
+
+    async listCategoryIds(): Promise<Set<number>> {
+      const { rows } = await pool.query<{ id: number }>('SELECT id FROM categories');
+      return new Set(rows.map((row) => row.id));
+    },
+
+    async createMany(inputs: readonly RecipeInput[]): Promise<Recipe[]> {
+      if (inputs.length === 0) return [];
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query<RecipeRow>(
+          `INSERT INTO recipes (category_id, title, description, prep_minutes, base_servings, instructions)
+           SELECT * FROM UNNEST(
+             $1::int[],
+             $2::text[],
+             $3::text[],
+             $4::int[],
+             $5::int[],
+             $6::text[]
+           )
+           RETURNING ${COLUMNS}`,
+          [
+            inputs.map((item) => item.categoryId),
+            inputs.map((item) => item.title),
+            inputs.map((item) => item.description),
+            inputs.map((item) => item.prepMinutes),
+            inputs.map((item) => item.baseServings),
+            inputs.map((item) => item.instructions),
+          ],
+        );
+        await client.query('COMMIT');
+        return rows.map(mapRow);
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
   };
 }
 
